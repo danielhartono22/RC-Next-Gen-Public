@@ -1,0 +1,216 @@
+                <!-- MODULE: DOCUMENT CENTER -->
+                <!-- Dinamai ulang dari "Cashback Compilation" atas permintaan pemilik.
+                     Hanya labelnya yang berubah: id elemen, nama fungsi dan action tetap
+                     memakai kata compilation, supaya penggantian nama ini tidak menjadi
+                     penyuntingan besar yang menyentuh backend dan seluruh pemanggilnya. -->
+                <div id="modCompilation" class="module-section hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex gap-2 mb-5 bg-gray-50 p-1.5 rounded-xl w-fit">
+                            <button id="cmpTabCompile" onclick="switchCompilationTab('compile')"
+                                class="px-5 py-2 text-sm font-bold rounded-lg transition bg-cyan-100 text-cyan-700">Document Center</button>
+                            <button data-rc-tab="compilation.reprocess" id="cmpTabRepro" onclick="switchCompilationTab('repro')"
+                                class="px-5 py-2 text-sm font-bold rounded-lg transition text-gray-500 hover:bg-gray-100">
+                                Reprocessing Doc <span id="cmpReproBadge" class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px]">0</span></button>
+                            <!-- 20261163140000: tampil hanya bila tab ini dicentang di Access Management. -->
+                            <button data-rc-tab="compilation.amend|compilation.changedc|compilation.changestatus" id="cmpTabAmend" onclick="switchCompilationTab('amend')"
+                                class="px-5 py-2 text-sm font-bold rounded-lg transition text-gray-500 hover:bg-gray-100">Amend Doc</button>
+                            <!-- 20261163170000: tampil hanya bila tab ini dicentang di Access Management. -->
+                            <button data-rc-tab="compilation.debtor" id="cmpTabDebtor" onclick="switchCompilationTab('debtor')"
+                                class="px-5 py-2 text-sm font-bold rounded-lg transition text-gray-500 hover:bg-gray-100">Upload Debtor</button>
+                        </div>
+                        <div id="cmpPanelCompile">
+                        <div class="mb-5 border-b border-gray-100 pb-4 flex flex-wrap justify-between items-end gap-3"><div><h2 class="text-2xl font-extrabold text-gray-800"><i class="fas fa-layer-group text-cyan-600 mr-2"></i>Document Center</h2><p class="text-gray-500 mt-1 text-sm">Filter langsung diterapkan saat dipilih atau diketik; 100 baris per halaman.</p></div><button onclick="toggleArchivedList()" data-rc-tab="compilation.archive" id="btnArchivedList" class="hidden px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-box-archive mr-2"></i>Lihat Arsip</button></div>
+                        <!-- 20261163060000: filter diterapkan langsung (dropdown saat diganti, teks ½ detik setelah berhenti
+                             mengetik, Enter seketika). Penyaringannya tetap di server, bukan di browser. -->
+                        <div class="flex flex-wrap gap-3 items-center mb-5"><!-- 20261163770000: Tahun Campaign (tahun Periode Campaign); pilihan Campaign ikut menyempit. --><select id="compTahun" onchange="compGantiTahun()" title="Tahun Periode Campaign, sama dengan Tahun Campaign di Claim Process" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm"><option value="">-- Semua Tahun Campaign --</option></select><select id="compCampaign" onchange="loadCompilation(0)" class="min-w-[240px] px-4 py-2.5 border border-gray-300 rounded-lg text-sm"><option value="">-- Semua Campaign --</option></select><select id="compDepot" onchange="loadCompilation(0)" class="min-w-[200px] px-4 py-2.5 border border-gray-300 rounded-lg text-sm"><option value="">-- Semua Depot --</option></select><input id="compBatch" oninput="compCariOtomatis()" onkeydown="if(event.key==='Enter')loadCompilation(0)" placeholder="Nomor batch" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm w-[180px]"><select id="compStatus" onchange="loadCompilation(0)" class="px-4 py-2.5 border border-gray-300 rounded-lg text-sm"><option value="">Semua status</option><option value="not_yet">Not Yet</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="released">Released</option><option value="claimed">Claimed</option><option value="done">Done</option><option value="on_hold">On Hold</option><option value="expired">Expired</option></select><label class="flex items-center gap-1.5 text-xs font-bold text-gray-600" title="Tanggal Created On dokumen, inklusif">Created On<input type="date" id="compDibuatDari" onchange="loadCompilation(0)" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm"><span class="font-normal text-gray-400">s/d</span><input type="date" id="compDibuatSampai" onchange="loadCompilation(0)" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm"></label><input id="compSearch" oninput="compCariOtomatis()" onkeydown="if(event.key==='Enter')loadCompilation(0)" placeholder="No Doc / kode / nama toko" class="flex-1 min-w-[200px] px-4 py-2.5 border border-gray-300 rounded-lg text-sm"><button onclick="loadCompilation(0)" title="Muat ulang dengan filter yang sama" class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-rotate-right mr-2"></i>Muat Ulang</button><span id="compMuat" class="hidden text-xs font-bold text-cyan-700"><i class="fas fa-spinner fa-spin mr-1"></i>Memuat...</span></div>
+                        <div data-rc-tab="compilation.compile" class="flex flex-wrap gap-3 items-center mb-5 p-4 bg-cyan-50 border border-cyan-200 rounded-xl"><span class="font-bold text-cyan-900 text-sm"><i class="fas fa-file-import mr-2"></i>Compile Cashback</span><button onclick="downloadCompileTemplate()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-file-excel mr-2 text-green-600"></i>Template</button><label class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm cursor-pointer"><i class="fas fa-upload mr-2 text-blue-600"></i>Pilih File<input type="file" data-rc-tab="compilation.compile" id="compileFile" accept=".xlsx,.xls" class="hidden" onchange="previewCompileUpload(this)"></label><button onclick="commitCompileUpload()" id="btnCommitCompile" disabled class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-300 text-white font-bold rounded-lg text-sm">Simpan Compile</button><span class="text-xs text-cyan-800">Maksimal 2.000 baris. Abbr mengikuti Depot Master menurut Kode Depot. Semua jenis CB dimulai Not Yet dan memerlukan approval.</span></div><div id="compileResult" class="hidden mb-5 p-4 border rounded-xl text-sm"></div><div id="compSummary" class="mb-4 flex flex-wrap gap-3 text-sm"></div>
+                        <!-- Pilihan baris, Pilih Kolom dan unduhan: untuk semua yang dapat melihat daftar. Arsip tetap
+                             hanya untuk yang berhak (bilah merah di bawahnya). -->
+                        <div class="mb-3 flex flex-wrap items-center gap-2"><span class="text-sm font-bold text-gray-700"><span id="compSelectedCount">0</span> baris dipilih <span class="font-normal text-gray-500 text-xs">(semua halaman)</span></span><button type="button" id="btnCompPilihSemua" onclick="compPilihSemuaHasil()" title="Memilih seluruh baris hasil filter, bukan hanya halaman ini (maksimal 10.000 baris)" class="px-4 py-2 text-sm font-bold rounded-lg border border-gray-300 bg-white hover:bg-gray-50"><i class="fas fa-check-double mr-2 text-cyan-600"></i>Pilih semua hasil (<span id="compTotalHasil">0</span>)</button><button type="button" data-rc-pilihan="cb-comp" onclick="rcPilihanKosongkan('cb-comp', 'compSelectAll'); updateCompSelection()" class="hidden px-4 py-2 text-sm font-bold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-600" title="Pilihan tersimpan lintas halaman dan pencarian"><i class="fas fa-xmark mr-2"></i>Kosongkan pilihan</button><button type="button" onclick="toggleCompKolomPanel()" class="px-4 py-2 text-sm font-bold rounded-lg border border-gray-300 bg-white hover:bg-gray-50"><i class="fas fa-table-columns mr-2 text-cyan-600"></i>Pilih Kolom</button><button type="button" id="btnCompUnduh" onclick="compUnduhDipilih()" disabled title="Baris yang dicentang, dengan kolom yang dipilih di Pilih Kolom" class="px-4 py-2 text-sm font-bold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-40"><i class="fas fa-file-excel mr-2 text-green-600"></i>Unduh yang Dipilih</button><span class="text-[11px] text-gray-500" id="compKolomRingkas">-</span></div>
+                        <div id="compKolomPanel" class="hidden mb-4 p-4 bg-gray-50 border border-gray-200 rounded-xl"><div id="compKolomDaftar" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div><div class="mt-3 flex gap-2"><button type="button" onclick="compKolomSemua(true)" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-300 bg-white">Tampilkan semua</button><button type="button" onclick="compKolomSemua(false)" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-300 bg-white">Kembali ke baku</button></div></div>
+                        <div data-rc-tab="compilation.archive" id="compArchiveBar" class="hidden mb-4 p-4 bg-red-50 border border-red-200 rounded-xl flex flex-wrap gap-3 items-center"><span class="font-bold text-red-800 text-sm">Arsipkan baris terpilih</span><input id="compArchiveReason" placeholder="Alasan pengarsipan (wajib)" class="flex-1 min-w-[240px] px-4 py-2 border border-red-300 rounded-lg text-sm"><button onclick="archiveCompilationRows()" id="btnArchiveComp" class="px-5 py-2 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold rounded-lg text-sm">Arsipkan (<span id="compArsipCount">0</span>)</button></div>
+                        <div class="overflow-auto border border-gray-200 rounded-xl"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr id="compTableHead"></tr></thead><tbody id="compTableBody"></tbody></table></div>
+                        <div id="compPager" class="mt-4"></div>
+                        <div id="compArchivedPanel" class="hidden mt-6 border-t border-gray-200 pt-6"><div class="flex flex-wrap items-center justify-between gap-3 mb-3"><h3 class="font-black text-gray-800"><i class="fas fa-box-archive text-gray-500 mr-2"></i>Baris Terarsip <span id="compArsipJumlah" class="font-normal text-xs text-gray-500"></span></h3><!-- 20261163800000 --><input id="compArsipCari" type="search" oninput="debounceSearch(() => compMuatArsip(), 400)" placeholder="Cari No Doc / toko / campaign / alasan / user" class="w-full md:w-96 px-3 py-2 border border-gray-300 rounded-lg text-sm"></div><div class="overflow-auto border border-gray-200 rounded-xl"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr><th class="p-3 text-left font-bold">No Doc</th><th class="p-3 text-left font-bold">Toko</th><th class="p-3 text-left font-bold">Campaign</th><th class="p-3 text-right font-bold">Cashback</th><th class="p-3 text-left font-bold">Alasan</th><th class="p-3 text-left font-bold">Oleh</th><th class="p-3 text-center font-bold">Aksi</th></tr></thead><tbody id="compArchivedBody"></tbody></table></div></div>
+                    </div>
+                        </div>
+
+                        <!-- TAB: REPROCESSING DOC (ON HOLD) -->
+                        <!-- Tempat dokumen yang di-On Hold mendarat. Nominalnya direvisi di
+                             Excel lalu diunggah kembali; dokumen yang berhasil langsung kembali
+                             ke Not Yet dan hilang dari daftar ini. Kunci rujukannya No Doc,
+                             bukan nomor baris, karena urutan baris dapat berubah di antara
+                             mengunduh dan mengunggah. -->
+                        <div id="cmpPanelRepro" class="hidden">
+                            <div class="flex flex-wrap gap-3 items-center mb-5">
+                                <input id="reproSearch" onkeyup="if(event.key==='Enter')loadReprocessing()"
+                                    placeholder="Cari No Doc, kode atau nama toko"
+                                    class="flex-1 min-w-[220px] px-4 py-2.5 border border-gray-300 rounded-lg text-sm">
+                                <button onclick="loadReprocessing()" class="px-5 py-2.5 bg-gray-800 hover:bg-black text-white font-bold rounded-lg text-sm"><i class="fas fa-search mr-2"></i>Cari</button>
+                                <button onclick="downloadReprocessing()" class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-file-excel mr-2 text-green-600"></i>Unduh Terpilih</button>
+                                <label class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm cursor-pointer"><i class="fas fa-upload mr-2 text-blue-600"></i>Unggah Revisi<input type="file" id="reproFile" accept=".xlsx,.xls" class="hidden" onchange="previewReprocessingUpload(this)"></label>
+                            </div>
+
+                            <div id="reproUploadInfo" class="hidden mb-4 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm">
+                                <p id="reproUploadText" class="text-blue-900 font-bold mb-3">-</p>
+                                <!-- 20261163150000: alasan wajib; ikut di email Reprocessing ke depot. -->
+                                <input id="reproAlasan" placeholder="Alasan Reprocessing (untuk baris yang kolom Alasan Reprocessing-nya kosong)"
+                                    class="w-full mb-3 px-4 py-2.5 border border-blue-300 rounded-lg text-sm bg-white">
+                                <button onclick="commitReprocessingUpload()" id="btnCommitRepro" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm">Proses Revisi</button>
+                                <button onclick="cancelReprocessingUpload()" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 font-bold rounded-lg text-sm">Batal</button>
+                            </div>
+
+                            <div class="overflow-auto border border-gray-200 rounded-xl">
+                                <table class="w-full text-sm" id="reproTable">
+                                    <thead class="bg-gray-50 text-gray-600"><tr>
+                                        <th class="p-3 text-center" data-rc-no-sort="1"><input type="checkbox" id="reproSelectAll" onchange="toggleAllReprocessing()" class="rounded"></th>
+                                        <th class="p-3 text-left font-bold">No Doc</th>
+                                        <th class="p-3 text-left font-bold">Campaign</th>
+                                        <th class="p-3 text-left font-bold">Toko</th>
+                                        <th class="p-3 text-right font-bold">Total Cashback</th>
+                                        <th class="p-3 text-center font-bold">SO Date</th>
+                                        <th class="p-3 text-center font-bold">Billing Date</th>
+                                        <th class="p-3 text-left font-bold">Alasan</th>
+                                        <th class="p-3 text-center font-bold">Ditahan</th>
+                                    </tr></thead>
+                                    <tbody id="reproTableBody"></tbody>
+                                </table>
+                            </div>
+                            <p class="text-[11px] text-gray-500 mt-3" id="reproRingkas">-</p>
+                        </div>
+
+                        <!-- TAB: AMEND DOC (20261163140000) -->
+                        <!-- Cukup No Doc dan Net CB baru. Status dokumen tidak berubah; gross up dihitung
+                             ulang server. Dokumen yang pernah di-Amend bertanda "Doc Amendment" di Remark. -->
+                        <div id="cmpPanelAmend" class="hidden">
+                            <!-- 20261163830000: dua sub bab dengan hak masing-masing (bawaan OSC; peran lain bila dicentang). -->
+                            <div class="flex flex-wrap gap-2 mb-5 border-b border-gray-200 pb-3">
+                                <button type="button" id="amdSubValue" data-rc-tab="compilation.amend" onclick="amdSub('value')" class="px-4 py-1.5 text-sm font-bold rounded-lg transition">Change Value</button>
+                                <button type="button" id="amdSubDc" data-rc-tab="compilation.changedc" onclick="amdSub('dc')" class="px-4 py-1.5 text-sm font-bold rounded-lg transition">Change DC</button>
+                                <button type="button" id="amdSubStatus" data-rc-tab="compilation.changestatus" onclick="amdSub('status')" class="px-4 py-1.5 text-sm font-bold rounded-lg transition">Change Status</button>
+                            </div>
+                            <div id="amdPanelValue">
+                            <div class="mb-5 border-b border-gray-100 pb-4"><h2 class="text-2xl font-extrabold text-gray-800"><i class="fas fa-pen-to-square text-amber-600 mr-2"></i>Amend Doc</h2>
+                                <p class="text-gray-500 mt-1 text-sm">Ubah Net CB satu atau beberapa dokumen dari status apa pun. Status dokumen tidak berubah, gross up dihitung ulang otomatis, email peringatan dikirim ke depot, dan dokumen bertanda <b>Doc Amendment - &lt;tahap&gt;</b> di Remark.</p></div>
+                            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                                <div class="overflow-auto"><table class="w-full text-sm"><thead><tr class="text-[10px] font-black text-amber-900 uppercase">
+                                    <th class="p-2 text-left w-[26%]">No Doc <i class="fas fa-asterisk text-red-500"></i></th><th class="p-2 text-left w-[16%]">Net CB Baru (Rp) <i class="fas fa-asterisk text-red-500"></i></th>
+                                    <th class="p-2 text-left w-[24%]">Alasan</th><th class="p-2 text-left">Dokumen</th><th class="p-2 w-8"></th></tr></thead>
+                                    <tbody id="amendBaris"></tbody></table></div>
+                                <div class="flex flex-wrap items-center gap-3 mt-3">
+                                    <button type="button" onclick="amendTambahBaris()" class="px-4 py-2 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold rounded-lg text-xs"><i class="fas fa-plus mr-1.5"></i>Tambah Baris</button>
+                                    <button type="button" onclick="amendUnduhTemplate()" class="px-4 py-2 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold rounded-lg text-xs"><i class="fas fa-file-excel mr-1.5 text-green-600"></i>Unduh Template</button>
+                                    <label class="px-4 py-2 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold rounded-lg text-xs cursor-pointer"><i class="fas fa-upload mr-1.5 text-blue-600"></i>Unggah Template<input type="file" id="amendFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="amendUnggahTemplate(this)"></label>
+                                    <button type="button" onclick="amendKosongkan()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 font-bold rounded-lg text-xs"><i class="fas fa-eraser mr-1.5"></i>Kosongkan</button>
+                                    <span class="text-[11px] text-amber-900 basis-full">Copas dari Excel: blok kolom No Doc (boleh sekaligus Net CB Baru dan Alasan) lalu Ctrl+V di kolom tujuan pada baris mana pun; satu kolom saja juga bisa, misalnya tempel daftar Net CB Baru di kolom Net CB Baru.</span>
+                                </div>
+                                <label class="block mt-4"><span class="text-[10px] font-black text-amber-900 uppercase ml-1">Alasan (untuk baris yang kolom Alasan-nya kosong)</span>
+                                    <input id="amendAlasanUmum" placeholder="mis. Koreksi nominal salah input" class="w-full mt-1 px-4 py-2.5 border border-amber-300 rounded-lg text-sm bg-white"></label>
+                                <div class="flex flex-wrap gap-3 mt-4">
+                                    <button type="button" onclick="amendCekSemua()" class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-magnifying-glass mr-2"></i>Cek Dokumen</button>
+                                    <button type="button" id="btnAmendProses" onclick="prosesAmendDoc()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-sm"><i class="fas fa-check mr-2"></i>Proses Amend</button>
+                                </div>
+                            </div>
+                            <h3 class="font-black text-gray-800 mt-6 mb-3"><i class="fas fa-clock-rotate-left text-gray-500 mr-2"></i>Riwayat Amend</h3>
+                            <div class="overflow-auto border border-gray-200 rounded-xl">
+                                <table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr>
+                                    <th class="p-3 text-left font-bold">Waktu</th><th class="p-3 text-left font-bold">No Doc</th><th class="p-3 text-left font-bold">Depot</th>
+                                    <th class="p-3 text-left font-bold">Status Awal</th><th class="p-3 text-right font-bold">Net CB Lama</th><th class="p-3 text-right font-bold">Net CB Baru</th>
+                                    <th class="p-3 text-left font-bold">Alasan</th><th class="p-3 text-left font-bold">Oleh</th></tr></thead>
+                                    <tbody id="amendRiwayatBody"></tbody></table>
+                            </div>
+                            </div>
+                            <div id="amdPanelDc" class="hidden">
+                            <div class="mb-5 border-b border-gray-100 pb-4"><h2 class="text-2xl font-extrabold text-gray-800"><i class="fas fa-right-left text-cyan-600 mr-2"></i>Change DC</h2>
+                                <p class="text-gray-500 mt-1 text-sm">Memindahkan toko ke depot lain. Master toko dan dokumen yang belum selesai pindah ke depot baru; No Doc mengikuti abbr depot baru. Dokumen Done dan Expired tetap di depot lama dengan Remark "DC changed". Depot asal dan depot tujuan mendapat email.</p></div>
+                            <!-- 20261163850000: baris, template, dan tempel Excel sama seperti Change Value. -->
+                            <div class="p-4 bg-cyan-50 border border-cyan-200 rounded-xl">
+                                <datalist id="cdcDepotPilihan"></datalist>
+                                <div class="overflow-auto"><table class="w-full text-sm"><thead><tr class="text-[10px] font-black text-cyan-900 uppercase">
+                                    <th class="p-2 text-left w-[16%]">Kode Toko <i class="fas fa-asterisk text-red-500"></i></th><th class="p-2 text-left w-[12%]">Depot Baru <i class="fas fa-asterisk text-red-500"></i></th>
+                                    <th class="p-2 text-left w-[26%]">Reason</th><th class="p-2 text-left">Toko</th><th class="p-2 w-8"></th></tr></thead>
+                                    <tbody id="cdcBaris"></tbody></table></div>
+                                <div class="flex flex-wrap items-center gap-3 mt-3">
+                                    <button type="button" onclick="cdcTambahBaris()" class="px-4 py-2 bg-white border border-cyan-300 hover:bg-cyan-100 text-cyan-900 font-bold rounded-lg text-xs"><i class="fas fa-plus mr-1.5"></i>Tambah Baris</button>
+                                    <button type="button" onclick="cdcUnduhTemplate()" class="px-4 py-2 bg-white border border-cyan-300 hover:bg-cyan-100 text-cyan-900 font-bold rounded-lg text-xs"><i class="fas fa-file-excel mr-1.5 text-green-600"></i>Unduh Template</button>
+                                    <label class="px-4 py-2 bg-white border border-cyan-300 hover:bg-cyan-100 text-cyan-900 font-bold rounded-lg text-xs cursor-pointer"><i class="fas fa-upload mr-1.5 text-blue-600"></i>Unggah Template<input type="file" id="cdcFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="cdcUnggahTemplate(this)"></label>
+                                    <button type="button" onclick="cdcKosongkan()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 font-bold rounded-lg text-xs"><i class="fas fa-eraser mr-1.5"></i>Kosongkan</button>
+                                    <span class="text-[11px] text-cyan-900 basis-full">Copas dari Excel: blok kolom Kode Toko (boleh sekaligus Depot Baru dan Reason) lalu Ctrl+V di kolom tujuan pada baris mana pun; satu kolom saja juga bisa. Maksimal 200 toko sekali proses; satu baris salah, tidak ada yang dipindah.</span>
+                                </div>
+                                <label class="block mt-4"><span class="text-[10px] font-black text-cyan-900 uppercase ml-1">Reason (untuk baris yang kolom Reason-nya kosong)</span>
+                                    <input id="cdcReasonUmum" maxlength="500" placeholder="mis. Toko pindah area layanan" class="w-full mt-1 px-4 py-2.5 border border-cyan-300 rounded-lg text-sm bg-white"></label>
+                                <div class="flex flex-wrap gap-3 mt-4">
+                                    <button type="button" onclick="cdcCekSemua()" class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-magnifying-glass mr-2"></i>Cek Toko</button>
+                                    <button type="button" id="btnCdcProses" onclick="cdcProses()" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg text-sm"><i class="fas fa-right-left mr-2"></i>Proses Change DC</button>
+                                </div>
+                            </div>
+                            <h3 class="font-black text-gray-800 mt-6 mb-3">Riwayat Change DC</h3>
+                            <div class="overflow-auto border border-gray-200 rounded-xl"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr><th class="p-3 text-left font-bold">Waktu</th><th class="p-3 text-left font-bold">Toko</th><th class="p-3 text-left font-bold">Dari</th><th class="p-3 text-left font-bold">Ke</th><th class="p-3 text-left font-bold">Keterangan</th><th class="p-3 text-left font-bold">Reason</th><th class="p-3 text-left font-bold">Oleh</th></tr></thead><tbody id="cdcRiwayatBody"></tbody></table></div>
+                            </div>
+                            <!-- 20261163880000: Change Status - hanya Expired ke Not Yet, pola sama dengan Change Value. -->
+                            <div id="amdPanelStatus" class="hidden">
+                            <div class="mb-5 border-b border-gray-100 pb-4"><h2 class="text-2xl font-extrabold text-gray-800"><i class="fas fa-rotate-left text-rose-600 mr-2"></i>Change Status</h2>
+                                <p class="text-gray-500 mt-1 text-sm">Mengembalikan dokumen <b>Expired</b> menjadi <b>Not Yet</b> berdasarkan No Doc. Hanya dari Expired, termasuk Expired milik campaign Closed (compile-nya tetap ditutup). Perpanjangan SO / Billing dan batch Expired dikosongkan, dan email dikirim ke depot.</p></div>
+                            <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                                <div class="overflow-auto"><table class="w-full text-sm"><thead><tr class="text-[10px] font-black text-rose-900 uppercase">
+                                    <th class="p-2 text-left w-[28%]">No Doc <i class="fas fa-asterisk text-red-500"></i></th><th class="p-2 text-left w-[28%]">Alasan</th><th class="p-2 text-left">Dokumen</th><th class="p-2 w-8"></th></tr></thead>
+                                    <tbody id="cstBaris"></tbody></table></div>
+                                <div class="flex flex-wrap items-center gap-3 mt-3">
+                                    <button type="button" onclick="cstTambahBaris()" class="px-4 py-2 bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 font-bold rounded-lg text-xs"><i class="fas fa-plus mr-1.5"></i>Tambah Baris</button>
+                                    <button type="button" onclick="cstUnduhTemplate()" class="px-4 py-2 bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 font-bold rounded-lg text-xs"><i class="fas fa-file-excel mr-1.5 text-green-600"></i>Unduh Template</button>
+                                    <label class="px-4 py-2 bg-white border border-rose-300 hover:bg-rose-100 text-rose-900 font-bold rounded-lg text-xs cursor-pointer"><i class="fas fa-upload mr-1.5 text-blue-600"></i>Unggah Template<input type="file" id="cstFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="cstUnggahTemplate(this)"></label>
+                                    <button type="button" onclick="cstKosongkan()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 font-bold rounded-lg text-xs"><i class="fas fa-eraser mr-1.5"></i>Kosongkan</button>
+                                    <span class="text-[11px] text-rose-900 basis-full">Copas dari Excel: blok kolom No Doc (boleh sekaligus Alasan) lalu Ctrl+V di kolom tujuan pada baris mana pun. Maksimal 200 dokumen sekali proses; satu baris salah, tidak ada yang diubah.</span>
+                                </div>
+                                <label class="block mt-4"><span class="text-[10px] font-black text-rose-900 uppercase ml-1">Alasan (untuk baris yang kolom Alasan-nya kosong)</span>
+                                    <input id="cstAlasanUmum" maxlength="300" placeholder="mis. Expired keliru, toko masih berhak" class="w-full mt-1 px-4 py-2.5 border border-rose-300 rounded-lg text-sm bg-white"></label>
+                                <div class="flex flex-wrap gap-3 mt-4">
+                                    <button type="button" onclick="cstCekSemua()" class="px-5 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm"><i class="fas fa-magnifying-glass mr-2"></i>Cek Dokumen</button>
+                                    <button type="button" id="btnCstProses" onclick="cstProses()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-sm"><i class="fas fa-rotate-left mr-2"></i>Proses Change Status</button>
+                                </div>
+                            </div>
+                            <h3 class="font-black text-gray-800 mt-6 mb-3">Riwayat Change Status</h3>
+                            <div class="overflow-auto border border-gray-200 rounded-xl"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr><th class="p-3 text-left font-bold">Waktu</th><th class="p-3 text-left font-bold">No Doc</th><th class="p-3 text-left font-bold">Depot</th><th class="p-3 text-left font-bold">Toko</th><th class="p-3 text-left font-bold">Campaign</th><th class="p-3 text-right font-bold">Net CB</th><th class="p-3 text-left font-bold">Alasan</th><th class="p-3 text-left font-bold">Oleh</th></tr></thead><tbody id="cstRiwayatBody"></tbody></table></div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: UPLOAD DEBTOR (ZDAGE), 20261163170000 -->
+                        <!-- Ekspor debtor SAP ZDAGE diunggah apa adanya. Klaim Not Yet yang tokonya lunas
+                             ditawarkan ke depot di Claim Upload > Open dengan batas proses 7 hari. -->
+                        <div id="cmpPanelDebtor" class="hidden">
+                            <div id="rcZdMatiDebtor" class="hidden mb-4 p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900"><b>ZDAGE Integration mati (cara lama).</b> Upload dan Apply tetap bisa untuk menyiapkan data, tetapi belum membatasi Open dan job harian tidak berjalan. Hidupkan di Access Management &gt; On/Off Sistem.</div>
+                            <div class="mb-5 border-b border-gray-100 pb-4"><h2 class="text-2xl font-extrabold text-gray-800"><i class="fas fa-file-invoice-dollar text-cyan-600 mr-2"></i>Upload Debtor (ZDAGE)</h2>
+                                <p class="text-gray-500 mt-1 text-sm">Kolom A = kode depot. Depot yang tidak ada di file memakai data debtor lama, kecuali dicentang "Tidak ada tagihan". <span id="zdAturan"></span> <b>Cukup satu kali sehari:</b> dokumen yang di-compile sesudah Apply dinilai otomatis dengan data debtor yang berlaku, tanpa upload ulang.</p></div>
+                            <div class="p-4 bg-cyan-50 border border-cyan-200 rounded-xl mb-4 flex flex-wrap gap-3 items-end">
+                                <label class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg text-sm cursor-pointer"><i class="fas fa-upload mr-2 text-blue-600"></i>Pilih File ZDAGE<input type="file" id="zdFile" accept=".xlsx,.xls" class="hidden" onchange="zdPilihFile(this)"></label>
+                                <label class="text-xs font-bold text-gray-600">Tanggal &amp; jam tarikan ZDAGE<input type="datetime-local" id="zdTarikan" class="block mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"></label>
+                                <button type="button" id="btnZdKirim" onclick="zdKirim()" disabled class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-300 text-white font-bold rounded-lg text-sm"><i class="fas fa-magnifying-glass-chart mr-2"></i>Kirim &amp; Pratinjau</button>
+                                <span class="text-[11px] text-cyan-900 basis-full">Tanggal tarikan terisi otomatis dari nama berkas EXPORT_YYYYMMDD_HHMMSS; bila tidak ada, wajib diisi. Berkas yang header atau angkanya tidak terbaca ditolak seluruhnya.</span>
+                            </div>
+                            <div id="zdParse" class="mb-4"></div>
+                            <div id="zdPratinjau" class="hidden mb-6">
+                                <div id="zdRingkas" class="mb-3"></div>
+                                <div class="flex flex-wrap gap-2 items-center mb-3">
+                                    <select id="zdDepot" onchange="zdState.depot=this.value;zdRenderPratinjau()" class="px-3 py-2 border border-gray-300 rounded-lg text-sm"></select>
+                                    <input id="zdCari" oninput="zdState.cari=this.value;zdRenderPratinjau()" placeholder="No Doc / kode / nama toko / campaign" class="flex-1 min-w-[220px] px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                                    <button type="button" id="btnZdDepot" onclick="zdTanyaDepot()" class="hidden px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 font-bold rounded-lg text-sm"><i class="fas fa-warehouse mr-2 text-cyan-600"></i>Depot tidak ada di file</button>
+                                    <button type="button" onclick="zdUnduhPratinjau()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 font-bold rounded-lg text-sm"><i class="fas fa-file-excel mr-2 text-green-600"></i>Unduh</button>
+                                    <button type="button" onclick="zdBatal()" class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-600 font-bold rounded-lg text-sm"><i class="fas fa-xmark mr-2"></i>Batal</button>
+                                    <button type="button" id="btnZdTerapkan" onclick="zdTerapkan()" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-300 text-white font-bold rounded-lg text-sm"><i class="fas fa-check mr-2"></i>Terapkan</button>
+                                    <span id="zdJumlah" class="text-xs text-gray-500 basis-full"></span>
+                                </div>
+                                <div class="overflow-auto border border-gray-200 rounded-xl max-h-[620px]"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600 sticky top-0"><tr>
+                                    <th class="p-2 text-left font-bold">No Doc</th><th class="p-2 text-left font-bold">Depot</th><th class="p-2 text-left font-bold">Toko</th><th class="p-2 text-left font-bold">Campaign</th>
+                                    <th class="p-2 text-left font-bold whitespace-nowrap">Bulan SO - Bill</th><th class="p-2 text-right font-bold">Net CB</th><th class="p-2 text-left font-bold min-w-[130px]">Hasil</th><th class="p-2 text-left font-bold min-w-[300px]">Penyebab</th><th class="p-2 text-left font-bold">Sumber</th></tr></thead>
+                                    <tbody id="zdBody"></tbody></table></div>
+                            </div>
+                            <h3 class="font-black text-gray-800 mb-3"><i class="fas fa-rotate-left text-gray-500 mr-2"></i>Ditahan Depot (7 hari)</h3>
+                            <div class="mb-2 flex items-center gap-3"><span class="text-sm font-bold text-gray-700"><span id="zdKembaliTerpilih">0</span> dipilih</span>
+                                <button type="button" id="btnZdTawarUlang" onclick="zdTawarkanUlang()" disabled class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-cyan-300 text-white font-bold rounded-lg text-sm"><i class="fas fa-share mr-2"></i>Tawarkan Ulang</button></div>
+                            <div class="overflow-auto border border-gray-200 rounded-xl mb-6 max-h-[360px]"><table class="w-full text-sm"><thead class="bg-gray-50 text-gray-600"><tr>
+                                <th class="p-2"></th><th class="p-2 text-left font-bold">No Doc</th><th class="p-2 text-left font-bold">Depot</th><th class="p-2 text-left font-bold">Toko</th><th class="p-2 text-left font-bold">Campaign</th>
+                                <th class="p-2 text-right font-bold">Net CB</th><th class="p-2 text-left font-bold">Alasan</th><th class="p-2 text-left font-bold">Oleh</th></tr></thead>
+                                <tbody id="zdKembaliBody"></tbody></table></div>
+                            <div id="zdRiwayat"></div>
+                        </div>
+                </div>
